@@ -9,11 +9,12 @@ import { writeCsv } from './csvWriter.js';
 const argv = yargs(hideBin(process.argv))
   .option('input', { type: 'string', alias: 'i', demandOption: true, describe: 'Input Excel/CSV file path' })
   .option('output', { type: 'string', alias: 'o', demandOption: true, describe: 'Output CSV file path' })
+  .option('cohort', { type: 'string', alias: 'c', describe: 'Cohort override value' })
   .help()
   .argv;
 
 async function main() {
-  const { input, output } = argv;
+  const { input, output, cohort } = argv;
   console.log(`Reading ${input} ...`);
   let rows;
   try {
@@ -34,7 +35,7 @@ async function main() {
       continue;
     }
     try {
-      const out = transformRow(r);
+      const out = transformRow(r, cohort);
       processed.push(out);
     } catch (err) {
       errors.push({row: rowIndex, errors: [err.message]});

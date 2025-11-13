@@ -4,18 +4,20 @@
 export function extractCohortFromRegNo(regNo) {
   // Attempt heuristic: find year and then subsequent alpha parts to form cohort
   // Example: UJ/EX/2025/CTM/B1/017 -> take CTM and B1 -> ctm_b1 (lowercase, remove non-word)
-  // Example: UJ/EX/2025/A/017 -> take A -> a take -> 2025 and output a_2025
+  // Example: UJ/EX/2025/A/017 -> take A and year -> a_2025
   if (!regNo) return null;
   const parts = regNo.split('/').map(p => p.trim()).filter(Boolean);
-  // find part that looks like year (4 digits)
   const yearIndex = parts.findIndex(p => /\d{4}/.test(p));
   if (yearIndex === -1) return null;
   const cohortParts = parts.slice(yearIndex + 1).filter(p => /[A-Za-z0-9]/.test(p));
   if (cohortParts.length === 0) return null;
-  // join first two meaningful parts
-  const take = cohortParts.slice(0, 2).join('');
-  const cohort = take.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
-  return cohort || null;
+  if (cohortParts.length === 1) {
+    // Single cohort part: output as 'a_2025'
+    return `${cohortParts[0].replace(/[^A-Za-z0-9]/g, '').toLowerCase()}_${parts[yearIndex]}`;
+  }
+  // Two or more cohort parts: output as 'ctm_b1'
+  const take = cohortParts.slice(0, 2).map(p => p.replace(/[^A-Za-z0-9]/g, '').toLowerCase()).join('_');
+  return take || null;
 }
 
 export function makeUsername(regNo) {
@@ -59,7 +61,7 @@ export function makeLastname(prefix, name) {
   return `${p}${p ? ' ' : ''}${n}`.trim();
 }
 
-export function transformRow(row) {
+export function transformRow(row, cohortOverride = null) {
   const reg = String(row['Reg.No'] || '').trim();
   const prefix = row['prefix'] || row['Prefix'] || '';
   const name = row['Name'] || '';
@@ -72,7 +74,7 @@ export function transformRow(row) {
   const password = randomPassword(8);
   const lastname = makeLastname(prefix, name);
   const idnumber = nic ? String(nic).trim() : null;
-  const cohort1 = extractCohortFromRegNo(reg);
+  const cohort1 = cohortOverride || extractCohortFromRegNo(reg);
 
   const out = {
     firstname,
