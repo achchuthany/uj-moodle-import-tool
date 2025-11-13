@@ -1,0 +1,20 @@
+{
+  "name": "excel-to-moodle-csv",
+  "version": "1.0.0",
+  "description": "Convert Excel/CSV student data into Moodle user upload CSV format",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node src/index.js --help"
+  },
+  "keywords": ["moodle","excel","csv","converter"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "csv-writer": "^1.6.0",
+    "xlsx": "^0.18.5",
+    "yargs": "^17.7.2",
+    "validator": "^13.9.0"
+  }
+}
